@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RingZero OS plan (offline)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e8eef6);--soft:light-dark(#4a5b72,#a9b7c9);--sky:light-dark(#4fb3e8,#13406a);--skyink:light-dark(#0b1a2e,#eaf4fb);--line:light-dark(#d6e2ec,#24384f);--card:light-dark(#f3f8fc,#112236);--acc:#ff7a1a;--accink:light-dark(#b34b00,#ffa15c);--ok:light-dark(#10223a,#e8eef6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,5vw,52px);font-weight:700}
+h2{font-size:clamp(26px,3.4vw,36px);font-weight:600;margin-bottom:8px}
+h3{font-size:20px;font-weight:600}
+p{margin:0 0 10px;max-width:70ch}
+a{color:inherit}
+code{font:14px/1.4 ui-monospace,Menlo,monospace;overflow-wrap:anywhere;background:light-dark(#e6eff7,#1b3048);padding:1px 5px;border-radius:4px}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--sky);color:var(--skyink)}
+.top p{color:var(--skyink);opacity:.92;font-size:17px}
+.toprow{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between}
+.arch{display:flex;flex-wrap:wrap;gap:6px;background:light-dark(rgba(255,255,255,.35),rgba(0,0,0,.25));padding:5px;border-radius:12px}
+.arch button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border:0;border-radius:9px;background:transparent;color:var(--skyink);cursor:pointer}
+.arch button[aria-pressed=true]{background:var(--bg);color:var(--ink)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin:28px 0 22px}
+.fig b{display:block;font:700 clamp(36px,5vw,52px)/1 Outfit,sans-serif}
+.fig span{font-size:14px}
+.road{display:flex;gap:6px;align-items:stretch}
+.seg{position:relative;background:light-dark(rgba(255,255,255,.45),rgba(0,0,0,.28));border-radius:10px;padding:10px 10px 12px;overflow:hidden;cursor:pointer;border:0;text-align:left;color:var(--skyink);font:inherit;min-height:92px}
+.seg i{position:absolute;inset:0 auto 0 0;background:light-dark(#ffffff,#2a5d8c);opacity:.9}
+.seg.full i{background:var(--acc);opacity:1}
+.seg div{position:relative}
+.seg small{display:block;font-size:13px;opacity:.85}
+.seg strong{display:block;font:600 15px/1.15 Outfit,sans-serif;margin-top:2px}
+.seg.full{color:#1a0d00}
+@media(max-width:700px){.road{flex-direction:column}.seg{min-height:0;flex-basis:auto!important}}
+.save{font-size:13px;margin-top:12px;opacity:.85}
+.now{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px}
+@media(max-width:820px){.now{grid-template-columns:minmax(0,1fr)}}
+.kicker{font-weight:600;color:var(--accink);margin-bottom:6px}
+.box{background:var(--card);border-radius:14px;padding:20px}
+.note-arch{border-left:4px solid var(--acc);padding:10px 14px;background:var(--card);border-radius:0 10px 10px 0;margin:12px 0}
+.btn{font:600 16px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink)}
+.phase{border-top:2px solid var(--line);padding:22px 0}
+.phead{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline;justify-content:space-between;margin-bottom:10px}
+.gate{font-weight:600}
+.gate.passed{color:var(--accink)}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:6px 0 12px}
+.bar i{display:block;height:100%;background:var(--acc)}
+.wkrow{display:flex;gap:10px;align-items:flex-start;margin:4px 0}.wkrow .tick{margin-top:10px}.wkrow details{flex:1}details.wk{border-radius:10px}
+details.wk[open]{background:var(--card)}
+details.wk summary{list-style:none;display:flex;gap:12px;align-items:center;padding:8px 10px;cursor:pointer;border-radius:10px;min-height:44px}
+details.wk summary::-webkit-details-marker{display:none}
+details.wk summary:hover{background:var(--card)}
+.tick{appearance:none;width:24px;height:24px;flex:none;border:2px solid var(--soft);border-radius:6px;cursor:pointer;display:grid;place-content:center;margin:0}
+.tick:checked{background:var(--acc);border-color:var(--acc)}
+.tick:checked::after{content:"";width:6px;height:11px;border:solid #1a0d00;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.wn{font-weight:600;color:var(--soft);font-size:14px;flex:none;width:62px}
+.wt{flex:1}
+.wk.done .wt{color:var(--soft)}
+.wk .gtag{font-size:13px;font-weight:600;color:var(--accink);flex:none}
+.wbody{padding:4px 14px 16px 84px}
+@media(max-width:600px){.wbody{padding-left:14px}.wn{width:auto}}
+.wbody textarea{width:100%;font:16px/1.45 Inter,sans-serif;min-height:70px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--bg);color:var(--ink)}
+label.lbl{display:block;font-size:14px;font-weight:600;margin:10px 0 4px}
+.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+.opt{border:2px solid var(--line);border-radius:14px;padding:18px}
+.opt.sel{border-color:var(--acc)}
+.opt ul{padding-left:20px;margin:6px 0 12px}
+.opt li{margin:3px 0}
+.opt .cost{font:600 22px Outfit,sans-serif}
+.opt .pick{font-size:14px;color:var(--soft)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--soft);font-weight:600}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:28px}
+.links{display:flex;gap:18px;flex-wrap:wrap;font-weight:600;margin-top:18px}
+.links a{text-decoration:none;border-bottom:2px solid currentColor}
+.foot{color:var(--soft);font-size:14px}
+.src{margin:12px 0;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.srccols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:4px 20px;margin-top:6px}
+.srccols span{font-size:14px;font-weight:600;color:var(--soft)}
+.src ul,#shelf ul,#asm ul{padding-left:20px;margin:4px 0 8px}
+.src li,#shelf li{margin:3px 0}
+.src a,#shelf a,#asm a{color:var(--accink)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.seg i,.bar i{transition:width .3s}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band top">
+ <div class="wrap">
+  <div class="toprow">
+   <div>
+    <h1>RingZero OS</h1>
+    <p>Build a small Unix-like OS from scratch, written in C with a little assembly: 30 weekly 2-hour sessions, seven phases, and a demo at every gate. Runs in QEMU first, then on a real board.</p>
+   </div>
+   <div>
+    <div style="font-size:14px;font-weight:600;margin-bottom:6px">Target architecture</div>
+    <div class="arch" id="arch" role="group" aria-label="Target architecture"></div>
+   </div>
+  </div>
+  <div class="figs">
+   <div class="fig"><b id="fPct">0%</b><span>of 30 weeks done</span></div>
+   <div class="fig"><b id="fWeek">1</b><span>current week</span></div>
+   <div class="fig"><b id="fGates">0 of 7</b><span>gates passed</span></div>
+   <div class="fig"><b id="fBoard">$0</b><span id="fBoardL">hardware kit</span></div>
+  </div>
+  <div class="road" id="road"></div>
+  <div class="save" id="save"></div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px"><button class="btn ghost" id="exportBtn" style="border-color:var(--skyink);color:var(--skyink)">Export progress</button><label class="btn ghost" for="importFile" style="border-color:var(--skyink);color:var(--skyink);display:inline-flex;align-items:center">Import progress</label><input type="file" id="importFile" accept=".json,application/json" style="position:absolute;width:1px;height:1px;opacity:0"></div>
+  <nav class="links"><a href="#language">Language</a><a href="#this-week">This week</a><a href="#weeks">All weeks</a><a href="#platform">Platforms</a><a href="#mapping">From the course</a><a href="#risks">Risks and stretch goals</a><a href="#sources">Sources</a></nav>
+ </div>
+</header>
+
+<section class="band" id="language" style="background:var(--card)">
+ <div class="wrap cols">
+  <div>
+   <h2>Written in C, with a little assembly</h2>
+   <p>The whole OS is written in C (C11), compiled freestanding: <code>-ffreestanding -nostdlib</code>, with no C library. You write the few library pieces the kernel needs yourself, such as <code>printf</code>, <code>memset</code>, <code>memmove</code> and <code>strlen</code>. User programs get their own small library in week 24.</p>
+   <p>Assembly appears only where C cannot reach: the first instructions after boot, saving registers when a trap arrives, switching between threads, and entering user mode. Each piece is introduced in the week that needs it, and every one is small and repetitive. Basic assembly is enough; xv6 has the same pieces to compare against when stuck.</p>
+   <p>Toolchain: a cross-compiler for the target (<code>riscv64-elf-gcc</code>, <code>aarch64-elf-gcc</code> or <code>x86_64-elf-gcc</code>), GNU <code>ld</code> with your own linker script, <code>make</code>, QEMU and GDB.</p>
+  </div>
+  <div class="box" id="asm" style="background:var(--bg)"></div>
+ </div>
+</section>
+
+<section class="band" id="this-week">
+ <div class="wrap now">
+  <div id="nowMain"></div>
+  <div class="box">
+   <h3>How each week runs</h3>
+   <ol style="padding-left:20px;margin:10px 0 0">
+    <li><b>Build, about 90 minutes.</b> Work the steps cold in your own repo.</li>
+    <li><b>Test, about 15 minutes.</b> <code>make test</code> boots QEMU headless and checks the serial output. Add one test a week.</li>
+    <li><b>Write up, about 15 minutes.</b> A page in <code>docs/</code> on why it works. Open the book only when stuck.</li>
+    <li><b>Commit and tag.</b> Tag each gate, so a known-good kernel is always one checkout away.</li>
+   </ol>
+   <p style="margin-top:14px">Repo: <code>kernel/</code> <code>user/</code> <code>mkfs/</code> <code>tests/</code> <code>docs/</code> <code>board/</code> and a Makefile with <code>make qemu</code>, <code>make qemu-gdb</code>, <code>make test</code>, <code>make board</code>.</p>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="weeks" style="padding-top:0">
+ <div class="wrap">
+  <h2>All 30 weeks</h2>
+  <p>Tick a week when its "done when" test passes. A phase's gate passes when all its weeks are ticked. Expect 35 to 40 calendar weeks in practice.</p>
+  <div id="phases"></div>
+ </div>
+</section>
+
+<section class="band" id="platform" style="background:var(--card)">
+ <div class="wrap">
+  <h2>Pick a platform</h2>
+  <p>The kernel design is the same on all three; what changes is boot, traps, paging format and drivers. The switch at the top rewrites the platform notes in every week.</p>
+  <div class="cmp" id="cmp"></div>
+  <p class="foot" style="margin-top:16px">An Arduino can't host this OS: it has no MMU, no user/kernel modes and about 2 KB of RAM. Don't use it as a serial adapter either, because its 5 V signals can damage a 3.3 V board. Prices are approximate, from 2025 launch listings.</p>
+ </div>
+</section>
+
+<section class="band" id="mapping">
+ <div class="wrap">
+  <h2>Every course week becomes part of the kernel</h2>
+  <p>The Linux programs from the original RingZero are the user-space spec. The build writes the kernel side of the same idea.</p>
+  <div class="scroll"><table class="stack" id="map"><thead><tr><th>Course week</th><th>Original project</th><th>Becomes</th><th>Build week</th></tr></thead><tbody></tbody></table></div>
+ </div>
+</section>
+
+<section class="band" id="risks" style="padding-top:0">
+ <div class="wrap cols">
+  <div>
+   <h2>Risks</h2>
+   <p>Everything through Gate 5 runs in QEMU, so a board problem never blocks learning.</p>
+   <div class="scroll"><table class="stack" id="risk"><thead><tr><th>Risk</th><th>Fallback</th></tr></thead><tbody></tbody></table></div>
+  </div>
+  <div>
+   <h2>Stretch goals</h2>
+   <p>After Gate 6, roughly in order of payoff.</p>
+   <ul id="stretch" style="padding-left:20px"></ul>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="sources" style="background:var(--card)">
+ <div class="wrap">
+  <h2>Reference shelf</h2>
+  <p>Each week lists what to read when stuck. These are the documents behind all of it, so you can bookmark them once. The xv6 book is the closest match to this build; OSTEP is free and explains each idea in plain language; the specs are what you check exact bit layouts against.</p>
+  <div class="cols" id="shelf"></div>
+ </div>
+</section>
+
+<footer class="band foot" style="padding-top:0"><div class="wrap">Offline copy, December 2026. Works with no internet connection; only the web fonts need one, and it falls back to system fonts without them.</div></footer>
+
+<script>
+{
+const A={
+ r:{name:'RISC-V',sub:'QEMU virt + JH7110 board',cost:'$65 to $85',costN:'$75',
+  kit:['Orange Pi RV or VisionFive 2 board (JH7110), $40 to $60','3.3 V USB-to-UART adapter, about $10','microSD card and 5 V / 3 A USB-C supply, about $15'],
+  pros:['Continues straight from course week 16 and xv6-riscv','Smallest, cleanest instruction set of the three','OpenSBI firmware handles the timer and other cores, so one kernel binary runs in QEMU and on the board'],
+  cons:['You have to buy the board','Fewer tutorials for this specific board','An SD card driver for it is hard; the board runs from a RAM disk'],
+  pick:'Pick it if you want the shortest path from what you already know.',
+  tools:'riscv64-elf-gcc, riscv64-elf-gdb, qemu-system-riscv64'},
+ a:{name:'ARM64',sub:'QEMU virt + Raspberry Pi 3 or 4',cost:'$10 to $25',costN:'$20',
+  kit:['Raspberry Pi 3 or 4 (yours is free)','3.3 V USB-to-UART adapter on GPIO 14/15, about $10','microSD card with the Pi firmware files'],
+  pros:['Free board, and the biggest bare-metal hobby community','QEMU emulates the Pi itself (raspi3b, raspi4b) as well as a clean virt machine','Pi SD card drivers are well documented, so files can persist on the board'],
+  cons:['New instruction set: exception levels, GIC, and a more involved MMU setup','xv6 transfers as ideas, not line by line','Pi 5 is much harder (peripherals behind the RP1 chip); Pi Zero and Pi 1 are 32-bit'],
+  pick:'Pick it if the free Pi is a Pi 3 or Pi 4.',
+  tools:'aarch64-elf-gcc, gdb-multiarch, qemu-system-aarch64'},
+ x:{name:'x86-64',sub:'QEMU q35 + used mini PC',cost:'$80 to $110',costN:'$95',
+  kit:['Used mini PC (Lenovo, HP or Dell "tiny" class), $70 to $100','USB stick to boot from','Ideally a model with a serial or PS/2 port'],
+  pros:['A real computer with a screen and keyboard','Best documentation: OSDev wiki and the Intel and AMD manuals','The Limine bootloader hands you long mode, a memory map and a framebuffer'],
+  cons:['The most legacy: GDT, TSS, APIC, ACPI','Furthest from what you have already built','Real-hardware keyboard (USB xHCI) and disk (NVMe) drivers are big projects'],
+  pick:'Pick it if you want to boot your OS on an ordinary PC.',
+  tools:'x86_64-elf-gcc, gdb, qemu-system-x86_64, Limine, OVMF'}
+};
+const P=[
+ {name:'Boot and traps',gate:'Prints, takes timer ticks, panics cleanly',w:[
+  {t:'Boot under firmware',b:'Set up the repo and Makefile. Write the entry stub that gives each core a stack and calls kmain. Print one line.',d:'make qemu prints "RingZero booting on core N".',
+   a:{r:'Run in S-mode under OpenSBI (QEMU loads it by default). Print with the SBI console call. Boot: qemu-system-riscv64 -M virt -smp 4 -kernel kernel.elf -nographic.',
+      a:'Develop on qemu-system-aarch64 -M virt -cpu cortex-a72, and rehearse the board with -M raspi4b (QEMU 9.0+) or raspi3b. Drop from EL2 to EL1, park secondary cores by MPIDR_EL1, and print straight to the PL011 UART.',
+      x:'Use the Limine boot protocol: it loads your ELF kernel in long mode in the higher half. Boot an ISO in qemu-system-x86_64 -M q35 with OVMF for UEFI. Print to COM1 (port 0x3F8).'}},
+  {t:'UART and kernel printf',b:'Write a UART driver, printf with %d %x %p %s, and panic(). Find RAM size and the UART address from what firmware hands you.',d:'The kernel prints the memory range it discovered.',
+   a:{r:'16550 UART at the address in the device tree (0x10000000 on QEMU). Walk the device tree blob passed in a1.',
+      a:'PL011 UART; the device tree blob arrives in x0. Its address differs between virt, Pi 3 and Pi 4, so read it from the tree.',
+      x:'16550 on port I/O with inb/outb. Take the memory map from Limine instead of a device tree. Mini PCs often lack a serial port, so also draw text to Limine\'s framebuffer with a bitmap font.'}},
+  {t:'Traps and the timer',b:'Install a trap vector that saves every register into a trap frame. Arm a periodic timer and count ticks. Decode the cause of exceptions.',d:'A tick prints every 100 ms, and an illegal instruction produces a clean panic.',gate:1,
+   a:{r:'stvec, scause, stval, sepc; arm the timer with sbi_set_timer.',
+      a:'VBAR_EL1 vector table (16 entries of 0x80 bytes); decode ESR_EL1 and FAR_EL1. Use the generic timer (CNTP_TVAL_EL0), routed through the GIC (GICv2 on virt, GIC-400 on Pi 4, the ARM local controller on Pi 3).',
+      x:'Build a GDT with a TSS and a 256-entry IDT. Mask the legacy PIC, then calibrate the local APIC timer against the PIT or HPET.'}}]},
+ {name:'Memory',gate:'Paging on; the same kernel runs on the board',w:[
+  {t:'Physical page allocator',b:'Build a free list of 4 KiB pages from the end of the kernel image to the end of usable RAM.',d:'A self-test allocates every page, frees them, and the count matches.'},
+  {t:'Kernel page table',b:'Map kernel text read-execute, data read-write, and device memory uncached. Turn paging on.',d:'The kernel keeps running with paging on, and a write to kernel text faults.',
+   a:{r:'Sv39 three-level tables; write satp, then sfence.vma.',
+      a:'4 KiB granule, 39-bit VA (T0SZ = 25). Set MAIR_EL1 for normal and device memory, TCR_EL1, TTBR1_EL1 for the kernel, then SCTLR_EL1.M with caches on.',
+      x:'Four-level tables (PML4). Replace Limine\'s tables with your own, load CR3, and enable NX through EFER.'}},
+  {t:'kmalloc',b:'Add a size-class allocator on top of pages for small kernel objects.',d:'100,000 random allocs and frees end with zero leaked pages.'},
+  {t:'First boot on real hardware',b:'Wire up the console, build a bootable image, and boot the same kernel on the hardware.',d:'The same kernel prints and ticks on the board.',gate:1,
+   a:{r:'Wire the serial adapter to the debug header. Write a U-Boot script that loads kernel.bin from the SD card. Read the UART\'s reg-shift and clock from the board device tree.',
+      a:'Put kernel8.img, the firmware files (start4.elf, fixup4.dat on Pi 4) and config.txt with arm_64bit=1 and enable_uart=1 on a FAT SD card. Serial on GPIO 14/15 (pins 8 and 10).',
+      x:'Write the ISO to a USB stick and boot it through UEFI. With no serial port, the framebuffer console is your only screen.'}}]},
+ {name:'Processes',gate:'User processes run under preemption',w:[
+  {t:'Kernel threads',b:'Write the context switch in assembly (save and restore callee-saved registers) and a cooperative yield().',d:'Two kernel threads print in alternation.'},
+  {t:'Preemptive scheduler',b:'Call yield() from the timer interrupt and run threads round-robin.',d:'Two threads in infinite loops both make progress.'},
+  {t:'User mode',b:'Give a process its own page table and trap frame, then drop to user mode. Handle the system call trap back into the kernel.',d:'A tiny embedded user program runs and traps back in.',
+   a:{r:'Trampoline page plus sret into U-mode; ecall returns to the kernel.',
+      a:'eret to EL0 with SPSR_EL1 and ELR_EL1; svc #0 returns. Give each process a TTBR0_EL1 table and an ASID.',
+      x:'Enter ring 3 with iretq or sysretq. Set STAR, LSTAR and SFMASK for syscall, and TSS.rsp0 for the kernel stack.'}},
+  {t:'System call layer',b:'Add a syscall table, and copyin/copyout that check user pointers against the page table. Implement write, getpid and exit.',d:'A bad pointer passed to write returns an error instead of crashing the kernel.'},
+  {t:'fork, exec, wait',b:'Copy the address space on fork, load an embedded ELF on exec, and reap zombies in wait.',d:'init forks a child that execs a program and collects its exit status.'},
+  {t:'Sleep, wakeup and sbrk',b:'Add process states, sleep/wakeup on channels, kill, and sbrk for heap growth.',d:'Several user processes sleep, wake and grow their heaps under preemption.',gate:1}]},
+ {name:'Multicore and locks',gate:'4 cores survive 1,000 forks',w:[
+  {t:'Spinlocks',b:'Build acquire/release on an atomic swap, with nested interrupt disabling. Lock the page allocator and the process table.',d:'Hammering kalloc from several threads never hands out the same page twice.',
+   a:{r:'amoswap.w.aq and amoswap.w.rl.',
+      a:'ldaxr/stlxr pairs (the Pi 4\'s Cortex-A72 has no LSE atomics). Exclusives need the MMU and caches on, which week 5 did.',
+      x:'lock xchg, or the compiler\'s __atomic builtins; nest cli/sti.'}},
+  {t:'Start every core',b:'Bring up the other cores, give each its own CPU struct and stack, and run the scheduler on all of them.',d:'Processes run on four cores.',
+   a:{r:'sbi_hart_start from the SBI hart state extension; run QEMU with -smp 4.',
+      a:'PSCI CPU_ON on QEMU virt. On the Pi, write the entry address to the firmware\'s spin-table slots and sev.',
+      x:'Use Limine\'s SMP request, or send INIT-SIPI-SIPI yourself. Keep per-CPU data behind the GS base.'}},
+  {t:'Sleep locks and console input',b:'Add sleep locks for long waits and an interrupt-safe console input buffer that read blocks on. Write down your lock order.',d:'1,000 forks across four cores finish with no panic and no deadlock.',gate:1}]},
+ {name:'Storage and file system',gate:'Files survive a crash and a reboot',w:[
+  {t:'Interrupt controller and console input',b:'Program the external interrupt controller and take UART receive interrupts instead of polling.',d:'Typing at the console wakes a sleeping reader.',
+   a:{r:'The PLIC.',a:'GIC distributor and CPU interface; PL011 receive interrupt.',x:'Find the IOAPIC through the ACPI MADT; use the PS/2 keyboard in QEMU.'}},
+  {t:'Block driver',b:'Set up a virtio queue on QEMU\'s virtio disk and read and write sectors with completion interrupts.',d:'A sector written, then re-read after reboot, matches.',
+   a:{r:'virtio-blk over MMIO.',a:'virtio-blk over MMIO on -M virt (the raspi machines have no virtio).',x:'virtio-blk over PCI: enumerate the bus first.'}},
+  {t:'Buffer cache',b:'Cache disk blocks with reference counts and LRU eviction, one sleep lock per buffer.',d:'A repeated read hits the cache, shown by a hit counter.'},
+  {t:'Disk layout and mkfs',b:'Define the superblock, block bitmap, inode table and directory entries. Write the host-side mkfs that builds fs.img from a folder.',d:'Your course week 14 disk reader can parse your own image.'},
+  {t:'Inodes, directories and paths',b:'Read inodes, walk direct and indirect blocks, and resolve paths like /bin/tsh.',d:'The kernel reads and prints a file by path.'},
+  {t:'Writes and a log',b:'Add block and inode allocation, file growth, and a write-ahead log so multi-block updates are atomic.',d:'Killing QEMU in the middle of a large write leaves a consistent file system on the next boot.',gate:1}]},
+ {name:'Unix userland',gate:'The complete OS runs in QEMU',w:[
+  {t:'File descriptors',b:'Add a per-process fd table and open, read, write, close, dup, fstat, mkdir, unlink. Make the console a device file.',d:'A user program copies one file to another, like your old mycp.'},
+  {t:'exec from disk and a user library',b:'Load ELF files from the file system, build the user stack with argv, and write ulib with printf, malloc and string helpers.',d:'/init is loaded from disk, not embedded in the kernel.'},
+  {t:'Pipes',b:'Implement a kernel pipe buffer with blocking reads and writes, and EOF when the last write end closes.',d:'A parent and child pass 1 MB through a pipe with a matching checksum.'},
+  {t:'Port tsh',b:'Bring your shell over: fork/exec/wait, the cd builtin, |, <, > and &.',d:'ls | wc and cat README > copy both work at your own prompt.'},
+  {t:'Programs and tests',b:'Write ls, cat, echo, mkdir, rm, wc, grep, ps, kill and sleep, plus a usertests program that checks every system call.',d:'usertests passes in QEMU.',gate:1}]},
+ {name:'Real hardware',gate:'The complete OS runs on the board',w:[
+  {t:'Board interrupts and drivers',b:'Read device addresses from what the firmware reports instead of hard-coding them, and get interrupt-driven console input working on the hardware.',d:'You can type at a prompt on the board.',
+   a:{r:'PLIC and UART addresses from the JH7110 device tree.',a:'GIC-400 and PL011 at the Pi\'s addresses; Pi 3 uses its own interrupt controller instead of a GIC.',x:'IOAPIC from ACPI. A USB keyboard needs an xHCI driver, which is large; pick a mini PC with a PS/2 or serial port if you can.'}},
+  {t:'Disk image and all cores',b:'Add a block driver over the fs.img the boot loader put in memory, and start every usable core.',d:'tsh runs from the file system on the hardware across all cores.',
+   a:{r:'U-Boot loads fs.img to RAM. Start only harts whose device tree node lists an MMU: the JH7110 has a fifth monitor core without one.',
+      a:'config.txt line "initramfs fs.img followkernel" loads the image. An SD (EMMC2) driver is a realistic stretch on the Pi.',
+      x:'Load fs.img as a Limine module. An NVMe driver is the realistic stretch for a real disk.'}},
+  {t:'Demo and final write-up',b:'Run usertests on the hardware, write docs/architecture.md with a diagram of your kernel, and demo it to your group.',d:'Someone else can follow your README from clone to a prompt on the hardware.',gate:1}]}
+];
+let n=0;P.forEach((p,i)=>{p.i=i;p.w.forEach(w=>{w.n=++n;w.p=i})});
+const W=P.flatMap(p=>p.w);
+const XV6='https://pdos.csail.mit.edu/6.1810/2024/xv6/book-riscv-rev4.pdf',OS='https://pages.cs.wisc.edu/~remzi/OSTEP/';
+const R={
+ xv6src:['xv6-riscv source code','https://github.com/mit-pdos/xv6-riscv'],
+ sbi:['RISC-V SBI specification','https://docs.riscv.org/reference/sbi/'],
+ isa:['RISC-V ISA manuals (unprivileged and privileged; PDFs under Releases)','https://github.com/riscv/riscv-isa-manual'],
+ opensbi:['OpenSBI firmware','https://github.com/riscv-software-src/opensbi'],
+ qrv:['QEMU RISC-V virt board','https://www.qemu.org/docs/master/system/riscv/virt.html'],
+ jh:['StarFive JH7110 documentation center','https://doc-en.rvspace.org/JH7110/Datasheet/Doc_Center/all_pdf_docs.html'],
+ dt:['Devicetree specification','https://www.devicetree.org/'],
+ virtio:['VIRTIO 1.2 specification','https://docs.oasis-open.org/virtio/virtio/v1.2/virtio-v1.2.html'],
+ serial:['OSDev: Serial ports (16550 UART)','https://wiki.osdev.org/Serial_Ports'],
+ elf:['OSDev: ELF','https://wiki.osdev.org/ELF'],
+ armarm:['Arm Architecture Reference Manual (A-profile)','https://developer.arm.com/documentation/ddi0487/latest'],
+ aexc:['Arm: AArch64 exception model','https://developer.arm.com/documentation/102412/latest'],
+ amem:['Arm: AArch64 memory management','https://developer.arm.com/documentation/101811/latest'],
+ aattr:['Arm: AArch64 memory attributes','https://developer.arm.com/documentation/102376/latest/'],
+ atimer:['Arm: AArch64 generic timer','https://developer.arm.com/documentation/102379/latest'],
+ agic:['Arm: Generic Interrupt Controller overview','https://developer.arm.com/documentation/198123'],
+ aisa:['Arm: AArch64 instruction set guide','https://developer.arm.com/documentation/102374/latest/'],
+ async:['Arm: Synchronization primitives in A64','https://developer.arm.com/documentation/110478/latest'],
+ abar:['Arm: Memory ordering and barriers','https://developer.arm.com/documentation/102336/latest/'],
+ psci:['Arm PSCI specification (starting cores on QEMU virt)','https://developer.arm.com/documentation/den0022/latest'],
+ qav:['QEMU Arm virt board','https://www.qemu.org/docs/master/system/arm/virt.html'],
+ qrpi:['QEMU Raspberry Pi boards','https://www.qemu.org/docs/master/system/arm/raspi.html'],
+ bcm:['BCM2711 (Pi 4) peripherals datasheet','https://datasheets.raspberrypi.com/bcm2711/bcm2711-peripherals.pdf'],
+ cfg:['Raspberry Pi config.txt reference','https://www.raspberrypi.com/documentation/computers/config_txt.html'],
+ rpibb:['OSDev: Raspberry Pi Bare Bones','https://wiki.osdev.org/Raspberry_Pi_Bare_Bones'],
+ bzt:['bztsrc raspi3-tutorial (AArch64 in C)','https://github.com/bztsrc/raspi3-tutorial'],
+ smat:['Raspberry Pi OS tutorial (s-matyukevich)','https://github.com/s-matyukevich/raspberry-pi-os'],
+ rpi4:['Writing a bare-metal OS for Raspberry Pi 4','https://github.com/sypstraw/rpi4-osdev'],
+ sdm:['Intel 64 and IA-32 Software Developer Manuals','https://www.intel.com/content/www/us/en/developer/articles/technical/intel-sdm.html'],
+ lproto:['Limine boot protocol','https://github.com/Limine-Bootloader/limine-protocol/blob/trunk/PROTOCOL.md'],
+ lbb:['OSDev: Limine Bare Bones','https://wiki.osdev.org/Limine_Bare_Bones'],
+ gdt:['OSDev: Global Descriptor Table','https://wiki.osdev.org/Global_Descriptor_Table'],
+ idt:['OSDev: Interrupt Descriptor Table','https://wiki.osdev.org/Interrupt_Descriptor_Table'],
+ apic:['OSDev: APIC','https://wiki.osdev.org/APIC'],
+ xpg:['OSDev: Paging','https://wiki.osdev.org/Paging'],
+ xmem:['OSDev: Detecting memory','https://wiki.osdev.org/Detecting_Memory_(x86)'],
+ sync:['OSDev: Synchronization primitives','https://wiki.osdev.org/Synchronization_Primitives'],
+ acpi:['OSDev: ACPI','https://wiki.osdev.org/ACPI'],
+ pci:['OSDev: PCI','https://wiki.osdev.org/PCI'],
+ nvme:['OSDev: NVMe','https://wiki.osdev.org/NVMe'],
+ usb:['OSDev: USB','https://wiki.osdev.org/Universal_Serial_Bus'],
+ qgdb:['QEMU: debugging with GDB','https://www.qemu.org/docs/master/system/gdb.html'],
+ ld:['GNU ld: linker scripts','https://sourceware.org/binutils/docs/ld/Scripts.html']
+};
+const xv=(c,t)=>[`xv6 book ch. ${c}: ${t}`,XV6], os=(f,t)=>[`OSTEP: ${t}`,OS+f+'.pdf'], sil=t=>[`Silberschatz 10e ${t}`,''];
+// general concept reading per week
+const G={1:[xv(2,'operating system organization'),sil('2.9 building and booting an OS'),R.ld],
+2:[xv(5,'interrupts and device drivers (console)'),sil('12.2 I/O hardware'),R.dt],
+3:[xv(4,'traps and system calls'),os('cpu-mechanisms','limited direct execution'),sil('1.2 and 1.4 interrupts, dual mode, timer'),R.qgdb],
+4:[xv(3,'page tables (physical allocator section)'),os('vm-freespace','free-space management')],
+5:[xv(3,'page tables'),os('vm-paging','introduction to paging'),os('vm-smalltables','multi-level page tables'),sil('9.3 to 9.4 paging and page-table structure')],
+6:[os('vm-freespace','free-space management'),sil('10.8 allocating kernel memory (buddy and slab)')],
+7:[],
+8:[xv(7,'scheduling (context switching)'),os('cpu-intro','the process'),sil('3.2.3 context switch')],
+9:[xv(7,'scheduling'),os('cpu-sched','scheduling'),sil('5.3 scheduling algorithms')],
+10:[xv(4,'traps from user space'),os('vm-intro','address spaces'),sil('1.4.2 dual-mode operation')],
+11:[xv(4,'calling system calls and their arguments'),sil('2.3 system calls')],
+12:[xv(1,'processes and memory'),xv(3,'exec'),os('cpu-api','process API'),sil('3.3 operations on processes')],
+13:[xv(7,'sleep and wakeup'),xv(3,'sbrk'),sil('3.1 process states')],
+14:[xv(6,'locking'),os('threads-locks','locks'),sil('6.4 to 6.5 hardware support and mutex locks')],
+15:[xv(2,'starting xv6 on every CPU'),os('cpu-sched-multi','multiprocessor scheduling'),sil('5.5 multi-processor scheduling')],
+16:[xv(9,'concurrency revisited'),os('threads-cv','condition variables'),os('threads-bugs','concurrency bugs and deadlock'),sil('ch. 7 and 8 synchronization and deadlocks')],
+17:[xv(5,'interrupts and device drivers'),os('file-devices','I/O devices'),sil('12.2.2 interrupts')],
+18:[xv(8,'file system (buffer and disk layers)'),R.virtio,os('file-devices','I/O devices')],
+19:[xv(8,'buffer cache layer'),os('file-implementation','file system implementation (caching)'),sil('14.6 efficiency and performance')],
+20:[xv(8,'file system layout'),os('file-implementation','file system implementation'),sil('14.1 to 14.5 file-system implementation')],
+21:[xv(8,'inodes, directories and path names'),os('file-intro','files and directories'),sil('13.3 directory structure')],
+22:[xv(8,'logging layer'),os('file-journaling','FSCK and journaling'),sil('14.7 recovery')],
+23:[xv(1,'I/O and file descriptors'),xv(8,'file descriptor layer'),sil('13.1 file concept')],
+24:[xv(3,'exec'),R.elf,sil('2.5 linkers and loaders')],
+25:[xv(1,'pipes'),xv(7,'code: pipes'),sil('3.7.4 pipes')],
+26:[xv(1,'operating system interfaces (the shell)'),os('cpu-api','process API')],
+27:[R.xv6src],
+28:[],29:[],30:[]};
+// architecture-specific reading per week
+const AR={
+ r:{1:[R.sbi,R.opensbi,R.qrv],2:[R.serial,R.dt],3:[R.isa,R.sbi],5:[R.isa],7:[R.jh,R.opensbi],10:[R.isa],14:[R.isa],15:[R.sbi],17:[R.qrv,R.isa],18:[R.virtio,R.qrv],28:[R.jh,R.dt],29:[R.jh,R.dt]},
+ a:{1:[R.qav,R.qrpi,R.rpibb,R.aexc],2:[R.bzt,R.dt],3:[R.aexc,R.atimer,R.agic],5:[R.amem,R.aattr],7:[R.cfg,R.bcm,R.smat],10:[R.aexc,R.aisa],14:[R.async,R.abar],15:[R.psci,R.bzt],17:[R.agic,R.bcm],18:[R.virtio,R.qav],28:[R.bcm,R.rpi4],29:[R.cfg,R.rpi4]},
+ x:{1:[R.lproto,R.lbb],2:[R.serial,R.xmem],3:[R.gdt,R.idt,R.apic,R.sdm],5:[R.xpg,R.sdm],7:[R.lbb],10:[R.sdm,R.gdt],14:[R.sync],15:[R.lproto,R.apic],17:[R.apic,R.acpi],18:[R.pci,R.virtio],28:[R.acpi,R.usb],29:[R.lproto,R.nvme]}
+};
+const SHELF={all:[['xv6 book (RISC-V edition)',XV6],R.xv6src,['OSTEP: Operating Systems, Three Easy Pieces (free)',OS],sil('(your course book)'),R.qgdb,R.ld,R.dt,R.virtio],
+ r:[R.isa,R.sbi,R.opensbi,R.qrv,R.jh],a:[R.armarm,R.aisa,R.aexc,R.amem,R.atimer,R.agic,R.qav,R.qrpi,R.bcm,R.cfg,R.bzt,R.smat,R.rpi4],x:[R.sdm,R.lproto,R.lbb,R.gdt,R.idt,R.apic,R.xpg,R.acpi,R.pci]};
+// assembly you need, per arch
+const ASM={
+ r:{lines:'about 150 to 250 lines',files:['entry.S: set a stack pointer and jump to C (about 15 lines)','trap vector: save and restore 31 registers into a trap frame (about 100 lines, mostly repeated sd and ld)','swtch.S: save and restore 14 callee-saved registers (about 30 lines)','trampoline: switch page tables and enter or leave user mode (about 60 lines)','one-line inline assembly in C helpers: csrr, csrw, sfence.vma, wfi, ecall'],know:'registers and the calling convention (a0 to a7 for arguments, s0 to s11 callee-saved), ld/sd, the CSR instructions, and sret.',ref:R.isa},
+ a:{lines:'about 200 to 300 lines',files:['boot.S: pick core 0, drop from EL2 to EL1, set a stack, clear BSS, jump to C (about 40 lines)','vector table: 16 entries that save registers into a trap frame (about 120 lines, mostly repeated stp and ldp)','swtch.S: save and restore x19 to x30 and sp (about 25 lines)','user entry and exit with eret (about 30 lines)','one-line inline assembly in C helpers: mrs, msr, isb, dsb, tlbi, wfi, svc'],know:'registers and the calling convention (x0 to x7 for arguments, x19 to x28 callee-saved), ldr/str/stp/ldp, mrs/msr for system registers, and eret.',ref:R.aisa},
+ x:{lines:'about 250 to 400 lines',files:['entry: Limine already gives you long mode, so a few lines to set a stack and call C','GDT and TSS loading with lgdt and ltr (about 30 lines)','interrupt stubs: one small stub per vector, generated by a macro, plus a common save/restore path (about 120 lines)','syscall entry and context switch (about 60 lines)','one-line inline assembly in C helpers: in, out, cli, sti, hlt, rdmsr, wrmsr, invlpg, mov to cr3'],know:'registers and the System V calling convention (rdi, rsi, rdx for arguments, rbx and rbp and r12 to r15 callee-saved), push/pop/iretq, and port I/O.',ref:R.sdm}
+};
+const li=([t,u])=>u?`<li><a href="${u}" target="_blank" rel="noopener">${esc(t)}</a></li>`:`<li>${esc(t)}</li>`;
+const srcs=w=>{const g=G[w.n]||[],x=(AR[S.arch]||{})[w.n]||[];if(!g.length&&!x.length)return '';return `<div class="src"><b>Read when stuck</b><div class="srccols">${g.length?`<div><span>Concepts</span><ul>${g.map(li).join('')}</ul></div>`:''}${x.length?`<div><span>${A[S.arch].name} specifics</span><ul>${x.map(li).join('')}</ul></div>`:''}</div></div>`};
+
+const MAP=[[1,'Syscalls, bare (mycp)','Syscall layer, then the fd table that runs mycp on your kernel','11, 23'],[2,'tsh: a tiny shell','fork, exec, wait and zombie reaping, then the tsh port','12, 26'],[3,'tsh v2: pipes and redirection','Kernel pipes, dup, and redirection in tsh','25, 26'],[4,'Sudoku validator (threads)','Kernel threads and starting every core','8, 15'],[5,'Scheduler in C','Preemptive round-robin scheduler; your simulator predicts it','9'],[6,'Race lab','Spinlocks on an atomic swap','14'],[7,'Bounded buffer','Console input buffer, pipe buffer, sleep and wakeup','13, 16, 25'],[8,'Banker\'s algorithm','Lock ordering and deadlock checks in your kernel','16'],[9,'Add a syscall to xv6','Your own syscall table, with trace as a debugging aid','11'],[10,'Page-table walker','Kernel and user page tables, plus your own vmprint','5, 10'],[11,'Virtual memory manager','Per-process address spaces; demand paging is a stretch','10, 12'],[12,'Page replacement simulator','LRU eviction in the buffer cache','19'],[13,'Disk scheduling','Block driver; an elevator queue is optional','18'],[14,'Read an xv6 disk image','Your own disk layout, mkfs and inode layer','20, 21'],[15,'Sandbox','User/kernel isolation and pointer checks in copyin','10, 11'],[16,'Hello from bare metal','Boot, UART and traps, now under firmware','1 to 3']];
+const RISK=[['A week takes 4 to 6 hours, not 2 (block driver, ELF loading and the log are the likely ones)','Split it across two weeks; the plan assumes 35 to 40 calendar weeks'],['The hardware shows no output at all','Boot the vendor Linux image first to prove the wiring, then check the load address'],['Console on hardware differs from QEMU','Read addresses and clocks from the device tree or ACPI, never hard-code them'],['A disk driver for the real hardware is slow to write','Run from a RAM disk the boot loader loads; treat the real driver as a stretch goal'],['Bugs that corrupt memory silently','Guard pages under each kernel stack, panic on any unexpected trap, make test every week']];
+const STRETCH=['Copy-on-write fork and demand paging','mmap for files, using your page-replacement work','A real SD, NVMe or MMC driver so the hardware keeps files','A better scheduler (priority levels or EEVDF-style) with measured response times','virtio-net and a minimal UDP stack, then a tiny HTTP server','A framebuffer console on HDMI','Hardening: user ASLR, strict user-pointer access, and a syscall fuzzer'];
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S={arch:'a',done:{},notes:{}};
+try{const l=JSON.parse(localStorage.getItem('rz-os-plan')||'null');if(l)S=Object.assign(S,l)}catch(e){}
+let mode='wait',db=null,ref=null,tm=null;
+const $=id=>document.getElementById(id);
+
+function phaseDone(p){return p.w.filter(w=>S.done[w.n]).length}
+function draw(){
+ const a=A[S.arch]||A.r;
+ $('arch').innerHTML=Object.entries(A).map(([k,v])=>`<button id="arch-${k}" data-a="${k}" aria-pressed="${k===S.arch}">${v.name}</button>`).join('');
+ const done=W.filter(w=>S.done[w.n]).length,cur=W.find(w=>!S.done[w.n]);
+ const gates=P.filter(p=>phaseDone(p)===p.w.length).length;
+ $('fPct').textContent=Math.round(done/30*100)+'%';
+ $('fWeek').textContent=cur?cur.n:'Done';
+ $('fGates').textContent=gates+' of 7';
+ $('fBoard').textContent=a.costN;$('fBoardL').textContent='approx. kit cost, '+a.name;
+ $('road').innerHTML=P.map(p=>{const d=phaseDone(p),f=d===p.w.length;return `<button class="seg${f?' full':''}" data-ph="${p.i}" style="flex:${p.w.length} 1 0"><i style="width:${d/p.w.length*100}%"></i><div><small>Phase ${p.i} · weeks ${p.w[0].n} to ${p.w.at(-1).n}</small><strong>${p.name}</strong><small>${f?'Gate '+p.i+' passed':d+' of '+p.w.length+' done'}</small></div></button>`}).join('');
+ // this week
+ if(cur){const p=P[cur.p];
+  $('nowMain').innerHTML=`<div class="kicker">This week · Phase ${p.i}, ${esc(p.name)}</div><h2>Week ${cur.n}: ${esc(cur.t)}</h2><p>${esc(cur.b)}</p>${cur.a?`<div class="note-arch"><b>On ${a.name}:</b> ${esc(cur.a[S.arch])}</div>`:''}<p><b>Done when:</b> ${esc(cur.d)}</p>${srcs(cur)}${cur.gate?`<p class="gate">This week closes Gate ${p.i}: ${esc(p.gate)}.</p>`:''}<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><button class="btn" id="markNow" data-w="${cur.n}">Mark week ${cur.n} done</button><button class="btn ghost" id="openNotes" data-w="${cur.n}">Open notes</button></div>`;
+ }else $('nowMain').innerHTML=`<div class="kicker">All 30 weeks done</div><h2>RingZero OS runs on real hardware</h2><p>Pick a stretch goal below.</p>`;
+ // phases
+ const open=new Set([...document.querySelectorAll('details.wk[open]')].map(d=>d.id));
+ if(cur&&!$('phases').children.length)open.add('wk-'+cur.n);
+ $('phases').innerHTML=P.map(p=>{const d=phaseDone(p),f=d===p.w.length;return `<div class="phase" id="phase-${p.i}"><div class="phead"><h3>Phase ${p.i}: ${esc(p.name)} <span style="font-weight:500;color:var(--soft);font-size:15px">weeks ${p.w[0].n} to ${p.w.at(-1).n}</span></h3><span class="gate${f?' passed':''}">Gate ${p.i}${f?' passed':''}: ${esc(p.gate)}</span></div><div class="bar"><i style="width:${d/p.w.length*100}%"></i></div>${p.w.map(w=>`<div class="wkrow"><input type="checkbox" class="tick" id="tick-${w.n}" data-w="${w.n}" aria-label="Week ${w.n} done"${S.done[w.n]?' checked':''}><details class="wk${S.done[w.n]?' done':''}" id="wk-${w.n}"${open.has('wk-'+w.n)?' open':''}><summary><span class="wn">Week ${w.n}</span><span class="wt">${esc(w.t)}</span>${w.gate?`<span class="gtag">Gate ${p.i}</span>`:''}</summary><div class="wbody"><p>${esc(w.b)}</p>${w.a?`<div class="note-arch"><b>On ${a.name}:</b> ${esc(w.a[S.arch])}</div>`:''}<p><b>Done when:</b> ${esc(w.d)}</p>${srcs(w)}<label class="lbl" for="note-${w.n}">Your notes</label><textarea id="note-${w.n}" data-w="${w.n}" placeholder="What broke, what you read, links to your write-up">${esc(S.notes[w.n]||'')}</textarea></div></details></div>`).join('')}</div>`}).join('');
+ const m=ASM[S.arch];
+ $('asm').innerHTML=`<h3>Assembly on ${a.name}: ${m.lines} in the whole OS</h3><ul>${m.files.map(f=>`<li>${esc(f)}</li>`).join('')}</ul><p><b>What you need to know:</b> ${esc(m.know)} Reference: <a href="${m.ref[1]}" target="_blank" rel="noopener">${esc(m.ref[0])}</a>.</p>`;
+ $('shelf').innerHTML=`<div><h3>For every architecture</h3><ul>${SHELF.all.map(li).join('')}</ul></div><div><h3>For ${a.name}</h3><ul>${SHELF[S.arch].map(li).join('')}</ul></div>`;
+ // platform
+ $('cmp').innerHTML=Object.entries(A).map(([k,v])=>`<div class="opt${k===S.arch?' sel':''}"><h3>${v.name}</h3><div class="pick">${v.sub}</div><div class="cost" style="margin:8px 0">${v.cost}</div><b>Pros</b><ul>${v.pros.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><b>Cons</b><ul>${v.cons.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><b>Kit</b><ul>${v.kit.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p><b>Tools:</b> ${esc(v.tools)}</p><p>${esc(v.pick)}</p>${k===S.arch?'<b style="color:var(--accink)">Selected</b>':`<button class="btn ghost" data-a="${k}" id="use-${k}">Use ${v.name}</button>`}</div>`).join('');
+}
+function staticParts(){
+ $('map').tBodies[0].innerHTML=MAP.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('');
+ $('risk').tBodies[0].innerHTML=RISK.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('');
+ $('stretch').innerHTML=STRETCH.map(s=>`<li>${esc(s)}</li>`).join('');
+}
+function status(msg){
+ let ok=true;try{localStorage.setItem('rz-os-test','1');localStorage.removeItem('rz-os-test')}catch(e){ok=false}
+ $('save').textContent=msg||(ok?'Progress saves in this browser automatically. Export a backup file to keep it safe or move it to another computer.':'This browser is blocking storage for local files, so progress will not stick. Use Export progress before closing, or open the file in Chrome or Firefox.');
+}
+function save(){try{localStorage.setItem('rz-os-plan',JSON.stringify(S))}catch(e){}}
+function setDone(w,v){if(v)S.done[w]=true;else delete S.done[w];save();draw()}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-a]');if(b&&b.tagName==='BUTTON'){S.arch=b.dataset.a;save();draw();return}
+ const s=e.target.closest('.seg');if(s){$('phase-'+s.dataset.ph).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});return}
+ if(e.target.id==='markNow'){setDone(+e.target.dataset.w,true);return}
+ if(e.target.id==='openNotes'){const d=$('wk-'+e.target.dataset.w);d.open=true;d.scrollIntoView();$('note-'+e.target.dataset.w).focus({preventScroll:true});return}
+});
+document.addEventListener('change',e=>{if(e.target.classList.contains('tick'))setDone(+e.target.dataset.w,e.target.checked)});
+let nt=null;
+document.addEventListener('input',e=>{const t=e.target;if(t.tagName==='TEXTAREA'){const w=t.dataset.w;if(t.value)S.notes[w]=t.value;else delete S.notes[w];clearTimeout(nt);nt=setTimeout(save,500)}});
+addEventListener('claude:export',e=>e.detail.setRows('#phases',W.map(w=>({Week:w.n,Phase:P[w.p].name,Milestone:w.t,Build:w.b,[`On ${A[S.arch].name}`]:w.a?w.a[S.arch]:'','Done when':w.d,Done:S.done[w.n]?'Yes':'No',Notes:S.notes[w.n]||''}))));
+
+staticParts();draw();status();
+$('exportBtn').addEventListener('click',()=>{
+ const blob=new Blob([JSON.stringify({app:'ringzero-os-plan',version:1,saved:new Date().toString(),...S},null,2)],{type:'application/json'});
+ const a=document.createElement('a');const d=new Date();a.href=URL.createObjectURL(blob);
+ a.download=`ringzero-progress-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`;
+ document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+ status('Exported a backup file to your downloads.');
+});
+$('importFile').addEventListener('change',async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{const d=JSON.parse(await f.text());
+  if(typeof d!=='object'||!d||typeof d.done!=='object')throw 0;
+  const done={},notes={};
+  for(const w of W){if(d.done[w.n])done[w.n]=true;if(d.notes&&typeof d.notes[w.n]==='string')notes[w.n]=d.notes[w.n]}
+  S={arch:A[d.arch]?d.arch:S.arch,done,notes};save();draw();status('Imported progress from '+f.name+'.');
+ }catch(err){status('That file is not a RingZero progress backup.')}
+ e.target.value='';
+});
+}
+</script>
+</body>
+</html>
