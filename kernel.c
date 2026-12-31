@@ -6,8 +6,11 @@
 
 #define MAXARGS 20
 #define NUMBERS_ASCII_BASELINE 48
+#define HEX_ASCII_BASELINE 97
 
+#define MAX_ADDRESS_DIGITS 16
 #define MAX_INTEGER_DIGITS 10
+#define MAX_HEX_DIGITS 8
 
 static uint32_t MMIO_BASE;
 
@@ -206,29 +209,103 @@ int fill_integer_printing_array(int value_slots[], int value) {
     return number_of_indexes_for_this_value;
 }
 
+int fill_hex_printing_array(int value_slots[], int value) {
+    int number_of_indexes_for_this_value = 0;
+    int modulo_value = value % 16;
+    int slot_value = 0;
+    while (modulo_value != value) {
+        if (modulo_value > 9) {
+            // Could also index off of 87, but is more intuitive using modulo
+            // This starts at 'a', could also use 'A' at 65.
+            // Every value will be added to the baseline, up until 'f'
+            slot_value = (HEX_ASCII_BASELINE + (modulo_value % 10));
+        } else {
+            slot_value = (modulo_value + NUMBERS_ASCII_BASELINE);
+        }
+        value_slots[number_of_indexes_for_this_value] = slot_value;
+        value = value / 16;
+        modulo_value = value % 16;
+        number_of_indexes_for_this_value++;
+    }
+
+    if (modulo_value > 9) {
+    // Could also index off of 87, but is more intuitive using modulo
+    // This starts at 'a', could also use 'A' at 65.
+    // Every value will be added to the baseline, up until 'f'
+    slot_value = (HEX_ASCII_BASELINE + (modulo_value % 10));
+    } else {
+        slot_value = (modulo_value + NUMBERS_ASCII_BASELINE);
+    }
+    value_slots[number_of_indexes_for_this_value] = slot_value;
+
+    return number_of_indexes_for_this_value;
+}
+
 
 void printf(const char* str, int number_arguments, ...) {
     // Works with integer literals, like printf("%d", num_args=1, literal=4) => 4
-    int value;
+    int integer_value;
+    unsigned int unsigned_integer_value;
+    unsigned long long int memory_address_value;
+    char* string_value;
     int integer_value_array[MAX_INTEGER_DIGITS];
+    // Can just be ints, as %x only tells how to format output, and we store integer versions (ASCII)
+    int hex_value_array[MAX_HEX_DIGITS];
+    int memory_address_value_array[MAX_ADDRESS_DIGITS];
     int spots_filled = 0;
     va_list ap;
     va_start(ap, number_arguments);
 
     for (size_t i = 0; str[i] != '\0'; i++) {
         if (str[i] == '%') {
-            if (str[i+1] == '%') {
-                uart_putc((unsigned char)str[i]);
-            } else {
-                // Convert to a switch-case for more specifiers
+            char identifier = str[i+1];
+            switch (identifier) {
+                case ('d'):
+                    // Cannot be char, as it will terminate the program. Promotes to int
+                    integer_value = va_arg(ap,int);
+                    if (integer_value < 0) {
+                        uart_putc((unsigned char)'-');
+                        integer_value *= -1;
+                    }
 
-                // Cannot be char, as it will terminate the program. Promotes to int
-                value = va_arg(ap,int);
-                spots_filled = fill_integer_printing_array(integer_value_array, value);
-                // Once array is filled, reverse 
-                for (int i = spots_filled; i >= 0; i--) {
-                    uart_putc((unsigned char)integer_value_array[i]);
-                }
+                    spots_filled = fill_integer_printing_array(integer_value_array, integer_value);
+                    // Once array is filled, print reverse
+                    for (int i = spots_filled; i >= 0; i--) {
+                        uart_putc((unsigned char)integer_value_array[i]);
+                    }
+                    break;
+                case ('x'):
+                    // Returns the value in hex
+                    uart_putc((unsigned char)'0');
+                    uart_putc((unsigned char)'x');
+                    unsigned_integer_value = va_arg(ap, unsigned int);
+                    spots_filled = fill_hex_printing_array(hex_value_array, unsigned_integer_value);
+                    // Once array is filled, print reverse
+                    for (int i = spots_filled; i >= 0; i--) {
+                        uart_putc((unsigned char)hex_value_array[i]);
+                    }
+                    break;
+                case ('p'):
+                    uart_putc((unsigned char)'0');
+                    uart_putc((unsigned char)'x');
+                    memory_address_value = va_arg(ap, unsigned long long int);
+                    spots_filled = fill_hex_printing_array(memory_address_value_array, memory_address_value);
+                    // Once array is filled, print reverse
+                    for (int i = spots_filled; i >= 0; i--) {
+                        uart_putc((unsigned char)memory_address_value_array[i]);
+                    }
+                    break;
+                case ('s'):
+                    string_value = va_arg(ap, char*);
+                    for (int i = 0; string_value[i] != '\0'; i++) {
+                        uart_putc((unsigned char)string_value[i]);
+                    }
+                    break;
+                case ('%'):
+                    uart_putc((unsigned char)str[i]);
+                    break;
+                default:
+                    break;
             }
             i++;
         } else {
@@ -269,7 +346,8 @@ void kernel_main(uint32_t r0, uint32_t r1, uint32_t atags)
     // initialize UART
     uart_init();
     uart_puts("Hello Barebones World!\r\n");
-    printf("In 2027, I will be: %d years old", 1, 23);
+    char* x = "my string";
+    printf("In 2027, I will be: Lol, the value is at %s right", 1, x);
 
     while(1) {
         uart_putc(uart_getc());
