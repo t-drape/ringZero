@@ -12,12 +12,25 @@
 #define MAX_INTEGER_DIGITS 10
 #define MAX_HEX_DIGITS 8
 
+struct fdt_header {
+    uint32_t magic;
+    uint32_t totalsize;
+    uint32_t off_dt_struct;
+    uint32_t off_dt_strings;
+    uint32_t off_mem_rsvmap;
+    uint32_t version;
+    uint32_t last_cmp_version;
+    uint32_t boot_cpuid_phys;
+    uint32_t size_dt_strings;
+    uint32_t size_dt_struct;
+};
+
 static uint32_t MMIO_BASE;
 
 // The MMIO area base address depends on board type (using Pi 4)
 // Change to actual function if using more than 1 board
 static inline void mmio_init() {
-    MMIO_BASE = 0XFE000000;
+    MMIO_BASE = 0X09000000;
 }
 // Memory-Mapped I/O output
 static inline void mmio_write(uint32_t reg, uint32_t data) {
@@ -39,17 +52,8 @@ static inline void delay(int32_t count) {
 }
 
 enum {
-    // The offsets for reach register
-    GPIO_BASE = 0X200000,
-
-    // Controls actuation of pull up/down to all GPIO pins
-    GPPUD = (GPIO_BASE + 0X94),
-
-    // Controls actuation of pull up/down for specific GPIO pin
-    GPPUDCLK0 = (GPIO_BASE + 0X98),
-
     // The base address for UART
-    UART0_BASE = (GPIO_BASE + 0x1000), // Physical Address for raspi4: 0xFE201000
+    UART0_BASE = (0x0), // Physical Address for raspi4: 0xFE201000
 
     // Offsets for reach registers for UART
     UART0_DR = (UART0_BASE + 0x00),
@@ -70,67 +74,21 @@ enum {
     UART0_ITIP = (UART0_BASE + 0x84),
     UART0_ITOP = (UART0_BASE + 0x88),
     UART0_TDR = (UART0_BASE + 0x8C),
-
-    // The offsets for Mailbox registers
-    MBOX_BASE = 0XB880,
-    MBOX_READ = (MBOX_BASE + 0X00),
-    MBOX_STATUS = (MBOX_BASE + 0X18),
-    MBOX_WRITE = (MBOX_BASE + 0X20)
 };
 
-// A mailbox message wit set clock rate of PL011 to 3MHz tag
-volatile unsigned int __attribute__((aligned(16))) mbox[9] = {
-    9*4, 0, 0x38002, 12, 8, 2, 3000000, 0, 0
-};
 
 void uart_init() {
     mmio_init();
 
     // Disable UART0
     mmio_write(UART0_CR, 0x00000000);
-// SETUP the GPIO pin 14 & 15
-    
-    // Disable pull up/down for all GPIO pins & delay for 150 cycles
-    mmio_write(GPPUD, 0x00000000);
-    delay(150);
-
-    // Disable pull up/down for pin 14,15 & delay for 150 cycles
-    mmio_write(GPPUDCLK0, (1<< 14) | (1 << 15));
-    delay(150);
-
-    // Write 0 to GPPUDCLK0 to make it take effect
-    mmio_write(GPPUDCLK0, 0X00000000);
 
     // Clear pending interrupts
     mmio_write(UART0_ICR, 0x7FF);
 
-    // Set integer and fraction part of baud rate
-    // Divider = UART_CLOCK / (16 * Baud)
-    // Fraction part register = (Fractional part * 64) + 0.5
-    // Baud = 115200
-
-    // For Pi 4, the UART_CLOCK is system_clock dependend by default
-    // Set it to 3MHz so that we can consistently set the baud rate
-    // Use UART_CLOCK = 30000000
-    unsigned int r = (((unsigned int)(&mbox) & ~0xF) | 8);
-    // Wait until we can talk to the VC
-    while (mmio_read(MBOX_STATUS) & 0x80000000) {}
-    // send our message to property channel and wait for the response
-    mmio_write(MBOX_WRITE, r);
-    while ((mmio_read(MBOX_STATUS) & 0x40000000) || mmio_read(MBOX_READ) != r) {}
-
-    // Divider = 30000000 / (16 * 115200) = 1.627 = ~ 1
-    mmio_write(UART0_IBRD, 1);
-    // Fractional part register = (.627 * 64) + 0.5 = 40.6 = ~40
-    mmio_write(UART0_FBRD, 40);
-
     // Enable FIFO & 8-bit data transmission (1 stop bit, no parity)
     mmio_write(UART0_LCRH, (1 << 4) | (1 << 5) | (1 << 6));
 
-    // Mask all interrupts
-    mmio_write(UART0_IMSC, (1 << 1) | (1 << 4) | (1 << 5) | (1 << 6) |
-                            (1 << 7) | (1 << 8) | (1 << 9) | (1 << 10));
-    
     // Enable UART0, receive & transfer part of UART
     mmio_write(UART0_CR, (1 << 0) | (1 << 8) | (1 << 9));
 }
@@ -246,7 +204,7 @@ void printf(const char* str, int number_arguments, ...) {
     // Works with integer literals, like printf("%d", num_args=1, literal=4) => 4
     int integer_value;
     unsigned int unsigned_integer_value;
-    unsigned long long int memory_address_value;
+    unsigned long int memory_address_value;
     char* string_value;
     int integer_value_array[MAX_INTEGER_DIGITS];
     // Can just be ints, as %x only tells how to format output, and we store integer versions (ASCII)
@@ -288,7 +246,7 @@ void printf(const char* str, int number_arguments, ...) {
                 case ('p'):
                     uart_putc((unsigned char)'0');
                     uart_putc((unsigned char)'x');
-                    memory_address_value = va_arg(ap, unsigned long long int);
+                    memory_address_value = va_arg(ap, unsigned long int);
                     spots_filled = fill_hex_printing_array(memory_address_value_array, memory_address_value);
                     // Once array is filled, print reverse
                     for (int i = spots_filled; i >= 0; i--) {
@@ -314,21 +272,6 @@ void printf(const char* str, int number_arguments, ...) {
     } 
     va_end(ap);
     return;
-
-    // for (size_t i = 0; str[i] != '\0'; i++) {
-    //     if (str[i] == '%') {
-    //         // Need to convert int32_t to a single character, like '1'
-    //         if (str[i+1] == '%') {
-    //             uart_putc((unsigned char)str[i]);
-    //         } else {
-    //             // The int can be as large as it wants. We'll transmit it piece by piece
-    //             uart_putc(x);
-    //         }
-    //         i++; // Need another increment to get past the whole "%d"
-    //     } else {
-    //         uart_putc((unsigned char)str[i]);
-    //     }
-    // }
 }
 
 #if defined(__cplusplus)
@@ -346,8 +289,13 @@ void kernel_main(uint32_t r0, uint32_t r1, uint32_t atags)
     // initialize UART
     uart_init();
     uart_puts("Hello Barebones World!\r\n");
-    char* x = "my string";
-    printf("In 2027, I will be: Lol, the value is at %s right", 1, x);
+    int x = 1;
+    // On Pi, the firmware passes the address to the device tree to x0
+    // In QEMU, it sits at the start of RAM
+    printf("\nHex: %x\n", 1, 0xd00dfeed);
+    struct fdt_header* header_ptr = (struct fdt_header*)(0x40000000);
+    uint32_t magic = header_ptr->magic;
+    printf("Test of the DTB POINTER: testing %x matches magic.", 1, 0xd00dfeed);
 
     while(1) {
         uart_putc(uart_getc());
